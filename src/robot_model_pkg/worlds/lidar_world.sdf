@@ -1,0 +1,134 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="lidar_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+    <plugin
+      filename="gz-sim-contact-system"
+      name="gz::sim::systems::Contact">
+    </plugin>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+      
+      <collision name="border_top_collision">
+        <pose>0 2.25 0.5 0 0 0</pose>
+        <geometry><box><size>8.1 0.1 1.0</size></box></geometry>
+      </collision>
+      <visual name="border_top">
+        <pose>0 2.25 0.5 0 0 0</pose>
+        <geometry><box><size>8.1 0.1 1.0</size></box></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+      </visual>
+
+      <collision name="border_bottom_collision">
+        <pose>0 -2.25 0.5 0 0 0</pose>
+        <geometry><box><size>8.1 0.1 1.0</size></box></geometry>
+      </collision>
+      <visual name="border_bottom">
+        <pose>0 -2.25 0.5 0 0 0</pose>
+        <geometry><box><size>8.1 0.1 1.0</size></box></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+      </visual>
+
+      <collision name="border_left_collision">
+        <pose>-4.0 0 0.5 0 0 0</pose>
+        <geometry><box><size>0.1 4.4 1.0</size></box></geometry>
+      </collision>
+      <visual name="border_left">
+        <pose>-4.0 0 0.5 0 0 0</pose>
+        <geometry><box><size>0.1 4.4 1.0</size></box></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+      </visual>
+
+      <collision name="border_right_collision">
+        <pose>4.0 0 0.5 0 0 0</pose>
+        <geometry><box><size>0.1 4.4 1.0</size></box></geometry>
+      </collision>
+      <visual name="border_right">
+        <pose>4.0 0 0.5 0 0 0</pose>
+        <geometry><box><size>0.1 4.4 1.0</size></box></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+      </visual>
+
+      <!-- Start zone: 2.0 x 2.0 -->
+      <visual name="start_zone">
+        <pose>-2.85 1.1 0.001 0 0 0</pose>
+        <geometry><box><size>2.0 2.0 0.001</size></box></geometry>
+        <material><ambient>0 1 0 1</ambient><diffuse>0 1 0 1</diffuse></material>
+      </visual>
+
+      <!-- Build zone: 2.6 x 1.5 -->
+      <visual name="build_zone">
+        <pose>-2.65 -1.45 0.001 0 0 0</pose>
+        <geometry><box><size>2.6 1.5 0.001</size></box></geometry>
+        <material><ambient>0.3 0.3 1 1</ambient><diffuse>0.3 0.3 1 1</diffuse></material>
+      </visual>
+
+      <!-- Excavation zone: 2.75 x 4.4 -->
+      <visual name="excavation_zone">
+        <pose>2.575 0 0.001 0 0 0</pose>
+        <geometry><box><size>2.75 4.4 0.001</size></box></geometry>
+        <material><ambient>1 0.3 1 1</ambient><diffuse>1 0.3 1 1</diffuse></material>
+      </visual>
+
+        
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

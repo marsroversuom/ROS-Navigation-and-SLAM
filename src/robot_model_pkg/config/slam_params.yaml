@@ -1,5 +1,6 @@
 slam_toolbox:
   ros__parameters:
+    transform_timeout: 1.0
     use_sim_time: true
     odom_frame: odom
     map_frame: map
