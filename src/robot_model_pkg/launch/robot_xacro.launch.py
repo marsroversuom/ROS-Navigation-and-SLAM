@@ -3,6 +3,7 @@ from launch.actions import (
     DeclareLaunchArgument,
     ExecuteProcess,
     IncludeLaunchDescription,
+    IfCondition,
     RegisterEventHandler,
     SetEnvironmentVariable,
 )
@@ -39,7 +40,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "gz_args": ["-r ", LaunchConfiguration("world")]
+            "gz_args": [LaunchConfiguration("gz_args"), " ", LaunchConfiguration("world")]
         }.items(),
     )
 
@@ -135,6 +136,7 @@ def generate_launch_description():
             "use_sim_time": "true",
             "autostart": "true",
         }.items(),
+        condition=IfCondition(LaunchConfiguration("enable_slam")),
     )
 
     nav2_params_file = PathJoinSubstitution(
@@ -152,6 +154,7 @@ def generate_launch_description():
             ],
         ],
         output="screen",
+        condition=IfCondition(LaunchConfiguration("enable_nav2")),
     )
     twist_mux = Node(
         package="twist_mux",
@@ -165,6 +168,7 @@ def generate_launch_description():
         remappings=[
             ("cmd_vel_out", "/diff_cont/cmd_vel"),
         ],
+        condition=IfCondition(LaunchConfiguration("enable_twist_mux")),
     )
     joy_node = Node(
         package="joy",
@@ -174,6 +178,7 @@ def generate_launch_description():
         parameters=[
             {"autorepeat_rate": 20.0, "deadzone": 0.05, "use_sim_time": True}
         ],
+        condition=IfCondition(LaunchConfiguration("enable_wandering")),
     )
     teleop_joy = Node(
         package="teleop_twist_joy",
@@ -195,6 +200,7 @@ def generate_launch_description():
             }
         ],
         remappings=[("cmd_vel", "/cmd_vel_joy")],
+        condition=IfCondition(LaunchConfiguration("enable_wandering")),
     )
     navigation_fallback = Node(
         package="robot_model_pkg",
@@ -202,6 +208,7 @@ def generate_launch_description():
         name="obstacle_avoidance",
         output="screen",
         parameters=[{"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("enable_wandering")),
     )
     rviz = Node(
         package="rviz2",
@@ -215,11 +222,18 @@ def generate_launch_description():
             ),
         ],
         parameters=[{"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("enable_rviz")),
     )
 
     return LaunchDescription(
         [
             DeclareLaunchArgument("world", default_value=world_file),
+            DeclareLaunchArgument("gz_args", default_value="-r"),
+            DeclareLaunchArgument("enable_slam", default_value="true"),
+            DeclareLaunchArgument("enable_nav2", default_value="true"),
+            DeclareLaunchArgument("enable_twist_mux", default_value="true"),
+            DeclareLaunchArgument("enable_wandering", default_value="true"),
+            DeclareLaunchArgument("enable_rviz", default_value="true"),
             SetEnvironmentVariable(
                 name="GZ_SIM_RESOURCE_PATH",
                 value=[
