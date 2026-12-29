@@ -69,7 +69,7 @@ def generate_launch_description():
             "-y",
             "1.1",
             "-z",
-            "0.26",
+            "0.21",
         ],
     )
 
@@ -170,44 +170,13 @@ def generate_launch_description():
         ],
         condition=IfCondition(LaunchConfiguration("enable_twist_mux")),
     )
-    joy_node = Node(
-        package="joy",
-        executable="joy_node",
-        name="joy_node",
-        output="screen",
-        parameters=[
-            {"autorepeat_rate": 20.0, "deadzone": 0.05, "use_sim_time": True}
-        ],
-        condition=IfCondition(LaunchConfiguration("enable_wandering")),
-    )
-    teleop_joy = Node(
-        package="teleop_twist_joy",
-        executable="teleop_node",
-        name="teleop_twist_joy",
-        output="screen",
-        parameters=[
-            {
-                "axis_linear": {"x": 1},
-                "axis_angular": {"yaw": 0},
-                "scale_linear": {"x": 0.5},
-                "scale_angular": {"yaw": 1.0},
-                "enable_button": 4,
-                "enable_turbo_button": -1,
-                "require_enable_button": True,
-                "publish_stamped_twist": True,
-                "frame_id": "base_link",
-                "use_sim_time": True,
-            }
-        ],
-        remappings=[("cmd_vel", "/cmd_vel_joy")],
-        condition=IfCondition(LaunchConfiguration("enable_wandering")),
-    )
     navigation_fallback = Node(
         package="robot_model_pkg",
         executable="obstacle_avoidance.py",
         name="obstacle_avoidance",
         output="screen",
         parameters=[{"use_sim_time": True}],
+        remappings=[("cmd_vel_nav", "/diff_cont/cmd_vel")],
         condition=IfCondition(LaunchConfiguration("enable_wandering")),
     )
     rviz = Node(
@@ -228,12 +197,15 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("world", default_value=world_file),
-            DeclareLaunchArgument("gz_args", default_value="-r"),
+            DeclareLaunchArgument(
+                "gz_args",
+                default_value="-r --render-engine ogre",
+            ),
             DeclareLaunchArgument("enable_slam", default_value="true"),
             DeclareLaunchArgument("enable_nav2", default_value="true"),
-            DeclareLaunchArgument("enable_twist_mux", default_value="true"),
+            DeclareLaunchArgument("enable_twist_mux", default_value="false"),
             DeclareLaunchArgument("enable_wandering", default_value="true"),
-            DeclareLaunchArgument("enable_rviz", default_value="true"),
+            DeclareLaunchArgument("enable_rviz", default_value="false"),
             SetEnvironmentVariable(
                 name="GZ_SIM_RESOURCE_PATH",
                 value=[
@@ -268,8 +240,6 @@ def generate_launch_description():
                         slam,
                         nav2,
                         twist_mux,
-                        joy_node,
-                        teleop_joy,
                         navigation_fallback,
                         rviz,
                     ],

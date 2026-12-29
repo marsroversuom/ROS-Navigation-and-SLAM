@@ -1,0 +1,26 @@
+##SEND GOAL MANUALLY##
+ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
+"{pose: {header: {frame_id: map}, pose: {position: {x: 2.575, y: 0.0}, orientation: {w: 1.0}}}}"
+
+##PRINT ERRORS AFTER RUNNING SIMULATION##
+grep -iE "warn|error|abort|fail" ~/nav2.log | tail -30 
+
+##BUILD##
+cd /home/quasar/robot_four
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
+
+##RUN SIM##
+cd /home/quasar/robot_four
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch robot_model_pkg robot_xacro.launch.py
+
+##CHECK GAZEBO REAL-TIME FACTOR##
+gz topic -e -t /world/lidar_world/stats
+
+##TEST SERVER-ONLY GAZEBO (no Gazebo GUI, for isolating simulation lag)##
+cd /home/quasar/robot_four
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch robot_model_pkg robot_xacro.launch.py gz_args:="-r -s"

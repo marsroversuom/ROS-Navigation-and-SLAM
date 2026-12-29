@@ -47,7 +47,7 @@ class GoToPoint(Node):
         # Nav2 itself acts on /goal_pose; we only listen so we stop at once
         self.create_subscription(PoseStamped, '/goal_pose', self._goal_callback, 10)
         self.create_timer(0.1, self._publish_command)
-        self.get_logger().info('Wandering until a Nav2 goal arrives')
+        self.get_logger().info('Obstacle-avoidance wandering started')
 
     @staticmethod
     def _sector_minimum(scan, lower, upper):
